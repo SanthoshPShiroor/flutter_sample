@@ -1,18 +1,16 @@
 
-name: Android CI
+name: Flutter Android CI
 
 on:
   push:
-    branches:
-      - develop
 
   pull_request:
-    branches:
-      - develop
+
+  workflow_dispatch:
 
 jobs:
   build:
-    name: Build Android Application
+    name: Build Flutter Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -25,17 +23,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
-      - name: Grant Permission
-        run: chmod +x gradlew
+      - name: Check Flutter Version
+        run: flutter --version
+
+      - name: Grant Gradle Permission
+        run: chmod +x android/gradlew
+
+      - name: Get Flutter Dependencies
+        run: flutter pub get
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: flutter build apk --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Flutter-Debug-APK
+          path: build/app/outputs/flutter-apk/*.apk
